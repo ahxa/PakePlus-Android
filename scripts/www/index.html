@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>初中数学选填压轴每日挑战</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#0f172a; color:#e2e8f0; overflow:hidden; }
+  .page { position:absolute; inset:0; display:none; flex-direction:column; padding:20px; overflow-y:auto; }
+  .page.active { display:flex; }
+  .card { background:#1e293b; border-radius:16px; padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:520px; width:100%; margin:auto; }
+  h1 { font-size:22px; text-align:center; margin-bottom:8px; }
+  .sub { text-align:center; color:#94a3b8; font-size:13px; margin-bottom:20px; }
+  label { display:block; font-size:14px; margin:14px 0 6px; color:#cbd5e1; }
+  input, select { width:100%; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; font-size:16px; outline:none; }
+  input:focus, select:focus { border-color:#3b82f6; }
+  button { width:100%; padding:13px; border:none; border-radius:10px; background:#3b82f6; color:#fff; font-size:16px; font-weight:600; margin-top:18px; cursor:pointer; transition:.2s; }
+  button:hover { background:#2563eb; }
+  button:disabled { background:#475569; cursor:not-allowed; }
+  .btn-danger { background:#ef4444; }
+  .btn-danger:hover { background:#dc2626; }
+  .btn-ghost { background:#334155; }
+  .btn-ghost:hover { background:#475569; }
+  .hidden { display:none !important; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap; }
+  .timer { font-size:20px; font-weight:700; color:#fbbf24; font-variant-numeric:tabular-nums; }
+  .timer.danger { color:#ef4444; animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.4; } }
+  .img-box { background:#fff; border-radius:12px; padding:10px; text-align:center; margin:14px 0; min-height:120px; display:flex; align-items:center; justify-content:center; }
+  .img-box img { max-width:100%; max-height:50vh; border-radius:6px; }
+  .empty-tip { color:#64748b; font-size:14px; }
+  .answer-row { display:flex; gap:10px; margin-top:12px; }
+  .answer-row input { flex:1; }
+  .answer-row button { width:auto; padding:12px 22px; margin-top:0; }
+  .feedback { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,.75); z-index:99; animation:pop .3s ease; }
+  @keyframes pop { from { transform:scale(.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .feedback .emoji { font-size:100px; line-height:1; animation:bounce 1s infinite; }
+  @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-16px); } }
+  .feedback .msg { font-size:22px; font-weight:700; margin:16px 0 6px; }
+  .feedback .ans { color:#cbd5e1; font-size:15px; margin-bottom:20px; }
+  .feedback button { width:auto; padding:12px 36px; margin-top:0; }
+  .admin-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tabs button { flex:1; margin:0; padding:10px; background:#334155; font-size:15px; }
+  .tabs button.on { background:#3b82f6; }
+  .q-item { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:12px; }
+  .q-item img { max-width:100%; max-height:160px; border-radius:6px; background:#fff; display:block; margin-bottom:8px; }
+  .q-item .ans { color:#4ade80; font-size:14px; margin-bottom:8px; }
+  .q-item .ops { display:flex; gap:8px; }
+  .q-item .ops button { margin:0; padding:8px; font-size:14px; }
+  .file-label { display:block; padding:12px; border:2px dashed #334155; border-radius:10px; text-align:center; color:#94a3b8; cursor:pointer; font-size:14px; }
+  .file-label:hover { border-color:#3b82f6; color:#3b82f6; }
+  .preview { max-width:100%; max-height:150px; border-radius:6px; margin-top:10px; display:none; }
+  .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#334155; color:#fff; padding:10px 20px; border-radius:20px; font-size:14px; z-index:200; opacity:0; transition:.3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .notice { background:#422006; border:1px solid #92400e; color:#fbbf24; padding:12px; border-radius:10px; font-size:13px; line-height:1.6; margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="page-login" class="page active">
+  <div class="card">
+    <h1>初中数学选填压轴每日挑战</h1>
+    <p class="sub">输入 ID 与年级开始挑战</p>
+    <label>ID</label>
+    <input id="login-id" placeholder="请输入你的ID" autocomplete="off">
+    <label>年级</label>
+    <input id="login-grade" placeholder="初一 / 初二 / 初三" autocomplete="off">
+    <button id="btn-login">进入</button>
+    <p class="sub" style="margin-top:16px; margin-bottom:0; font-size:12px;">管理员 ID 为「周老师」</p>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="page-main" class="page">
+  <div class="topbar">
+    <div><strong id="hello-user"></strong></div>
+    <button class="btn-ghost" style="width:auto; padding:8px 16px; margin:0; font-size:14px;" id="btn-logout">退出</button>
+  </div>
+
+  <div class="card" style="margin-top:0;">
+    <div id="start-area">
+      <h1 style="font-size:20px;">准备好了吗？</h1>
+      <p class="sub" id="grade-tip">当前题库：初一</p>
+      <button id="btn-start">开始挑战</button>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+      <div class="topbar" style="margin-bottom:8px;">
+        <span style="color:#94a3b8; font-size:14px;" id="quiz-grade"></span>
+        <span class="timer" id="timer">15:00</span>
+      </div>
+      <div class="img-box" id="quiz-img-box">
+        <span class="empty-tip">加载题目中…</span>
+      </div>
+      <div class="answer-row">
+        <input id="answer-input" placeholder="请输入答案" autocomplete="off">
+        <button id="btn-submit">提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理员页 -->
+<div id="page-admin" class="page">
+  <div class="admin-head">
+    <h1 style="font-size:20px; margin:0;">题库管理</h1>
+    <button class="btn-ghost" style="width:auto; padding:8px 16px; margin:0; font-size:14px;" id="btn-admin-logout">退出</button>
+  </div>
+
+  <div class="notice" id="admin-notice"></div>
+
+  <div class="tabs">
+    <button data-grade="grade1" class="on">初一</button>
+    <button data-grade="grade2">初二</button>
+    <button data-grade="grade3">初三</button>
+  </div>
+
+  <div class="card" style="margin:0 0 16px 0;">
+    <h1 style="font-size:16px; text-align:left; margin-bottom:12px;">添加题目</h1>
+    <label class="file-label" for="file-input">点击选择题目图片</label>
+    <input type="file" id="file-input" accept="image/*" class="hidden">
+    <img id="preview" class="preview" alt="预览">
+    <label>正确答案</label>
+    <input id="new-answer" placeholder="请输入该题正确答案">
+    <button id="btn-add">保存到题库目录</button>
+  </div>
+
+  <div class="card" style="margin:0;">
+    <h1 style="font-size:16px; text-align:left; margin-bottom:12px;">题目列表 <span id="q-count" style="color:#64748b; font-weight:400;"></span></h1>
+    <div id="q-list"></div>
+  </div>
+</div>
+
+<!-- 反馈层 -->
+<div id="feedback" class="feedback hidden">
+  <div class="emoji" id="fb-emoji">🎉</div>
+  <div class="msg" id="fb-msg"></div>
+  <div class="ans" id="fb-ans"></div>
+  <button id="fb-close">返回</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+ * 题库内置方案（英文路径版）
+ * - 目录结构：
+ *     questions/
+ *       manifest.json
+ *       grade1/  001.jpg + 001.txt
+ *       grade2/  ...
+ *       grade3/  ...
+ * - manifest.json 示例：
+ *     { "grade1": ["001","002"], "grade2": ["001"], "grade3": [] }
+ * - 界面显示中文年级，内部统一用 grade1/grade2/grade3
+ * ===================================================== */
+
+const $ = id => document.getElementById(id);
+
+// 英文键 -> 中文显示
+const GRADES = {
+  grade1: '初一',
+  grade2: '初二',
+  grade3: '初三'
+};
+const GRADE_KEYS = Object.keys(GRADES);
+
+const ADMIN_ID = '周老师';
+
+let currentGrade = '';       // 内部英文键，如 grade1
+let currentUser = '';
+let currentQuiz = null;
+let timerId = null;
+let remainSec = 15 * 60;
+let adminGrade = 'grade1';
+let manifest = { grade1: [], grade2: [], grade3: [] };
+let isPlus = typeof window.plus !== 'undefined';
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2000);
+}
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function normalize(s) {
+  return String(s).trim().toLowerCase().replace(/\s+/g, '');
+}
+function gradeToKey(input) {
+  const map = { '初一': 'grade1', '初二': 'grade2', '初三': 'grade3' };
+  return map[input] || null;
+}
+
+/* ---------- 读取清单 ---------- */
+async function loadManifest() {
+  try {
+    if (isPlus) {
+      const text = await readFilePlus('_www/questions/manifest.json');
+      manifest = JSON.parse(text);
+    } else {
+      const res = await fetch('questions/manifest.json', { cache: 'no-store' });
+      manifest = await res.json();
+    }
+    // 容错：确保三个键都存在
+    manifest = {
+      grade1: manifest.grade1 || [],
+      grade2: manifest.grade2 || [],
+      grade3: manifest.grade3 || []
+    };
+  } catch (e) {
+    manifest = { grade1: [], grade2: [], grade3: [] };
+    toast('未找到 questions/manifest.json，请检查目录');
+  }
+}
+
+/* plus.io 读文件（仅 App 环境） */
+function readFilePlus(path) {
+  return new Promise((resolve, reject) => {
+    plus.io.resolveLocalFileSystemURL(path, entry => {
+      entry.file(file => {
+        const reader = new plus.io.FileReader();
+        reader.onloadend = evt => resolve(evt.target.result);
+        reader.onerror = reject;
+        reader.readAsText(file, 'utf-8');
+      }, reject);
+    }, reject);
+  });
+}
+
+/* 获取答案文本 */
+async function readAnswer(gradeKey, name) {
+  const path = `questions/${gradeKey}/${name}.txt`;
+  if (isPlus) return (await readFilePlus('_www/' + path)).trim();
+  const res = await fetch(path, { cache: 'no-store' });
+  return (await res.text()).trim();
+}
+
+/* ---------- 登录 ---------- */
+$('btn-login').onclick = async () => {
+  const id = $('login-id').value.trim();
+  const gradeInput = $('login-grade').value.trim();
+  if (!id) { toast('请输入 ID'); return; }
+
+  if (id === ADMIN_ID) {
+    await loadManifest();
+    $('login-id').value = '';
+    $('login-grade').value = '';
+    showPage('page-admin');
+    updateAdminNotice();
+    renderAdmin();
+    return;
+  }
+
+  const key = gradeToKey(gradeInput);
+  if (!key) { toast('年级请填写：初一 / 初二 / 初三'); return; }
+
+  currentUser = id;
+  currentGrade = key;
+  $('login-id').value = '';
+  $('login-grade').value = '';
+  $('hello-user').textContent = `👤 ${id} · ${GRADES[key]}`;
+  $('grade-tip').textContent = `当前题库：${GRADES[key]}`;
+  resetQuizUI();
+  showPage('page-main');
+};
+
+/* ---------- 答题逻辑 ---------- */
+function resetQuizUI() {
+  stopTimer();
+  $('start-area').classList.remove('hidden');
+  $('quiz-area').classList.add('hidden');
+  $('answer-input').value = '';
+  $('timer').textContent = '15:00';
+  $('timer').classList.remove('danger');
+  currentQuiz = null;
+}
+
+$('btn-logout').onclick = () => {
+  resetQuizUI();
+  currentUser = ''; currentGrade = '';
+  showPage('page-login');
+};
+
+$('btn-start').onclick = async () => {
+  await loadManifest();
+  const list = manifest[currentGrade] || [];
+  if (list.length === 0) {
+    toast(`「${GRADES[currentGrade]}」题库为空，请联系管理员`);
+    return;
+  }
+  const name = list[Math.floor(Math.random() * list.length)];
+  let answer = '';
+  try {
+    answer = await readAnswer(currentGrade, name);
+  } catch (e) {
+    toast('读取答案失败，请检查 txt 文件');
+    return;
+  }
+  currentQuiz = { grade: currentGrade, name, answer };
+  $('quiz-grade').textContent = `📚 ${GRADES[currentGrade]}`;
+  $('quiz-img-box').innerHTML = `<img src="questions/${currentGrade}/${name}.jpg" alt="题目">`;
+  $('answer-input').value = '';
+  $('start-area').classList.add('hidden');
+  $('quiz-area').classList.remove('hidden');
+  $('answer-input').focus();
+  startTimer();
+};
+
+$('btn-submit').onclick = submitAnswer;
+$('answer-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+
+function submitAnswer() {
+  if (!currentQuiz) return;
+  const userAns = $('answer-input').value;
+  if (!userAns.trim()) { toast('请输入答案'); return; }
+  const ok = normalize(userAns) === normalize(currentQuiz.answer);
+  if (ok) { stopTimer(); showFeedback(true, currentQuiz.answer); }
+  else { showFeedback(false, currentQuiz.answer); }
+}
+
+/* ---------- 计时 ---------- */
+function startTimer() {
+  stopTimer();
+  remainSec = 15 * 60;
+  updateTimerText();
+  timerId = setInterval(() => {
+    remainSec--;
+    updateTimerText();
+    if (remainSec <= 0) {
+      stopTimer();
+      showFeedback(false, currentQuiz ? currentQuiz.answer : '', true);
+    }
+  }, 1000);
+}
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function updateTimerText() {
+  const m = String(Math.floor(remainSec / 60)).padStart(2, '0');
+  const s = String(remainSec % 60).padStart(2, '0');
+  $('timer').textContent = `${m}:${s}`;
+  if (remainSec <= 60) $('timer').classList.add('danger');
+}
+
+/* ---------- 反馈 ---------- */
+function showFeedback(success, answer, timeout = false) {
+  $('fb-emoji').textContent = success ? '🎉' : '😢';
+  $('fb-msg').textContent = success ? '挑战成功！' : (timeout ? '时间到，挑战失败' : '答案错误，挑战失败');
+  $('fb-ans').textContent = success ? '' : `正确答案：${answer}`;
+  $('feedback').classList.remove('hidden');
+}
+$('fb-close').onclick = () => {
+  $('feedback').classList.add('hidden');
+  resetQuizUI();
+};
+
+/* ---------- 管理员页 ---------- */
+$('btn-admin-logout').onclick = () => showPage('page-login');
+
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    adminGrade = btn.dataset.grade;
+    renderAdmin();
+  };
+});
+
+function updateAdminNotice() {
+  const isBrowser = !isPlus;
+  $('admin-notice').innerHTML = isBrowser
+    ? '⚠️ 当前在浏览器中运行。内置题库方案下，<b>App 内的管理页不能直接修改安装包里的文件</b>。建议流程：在电脑上维护 questions 目录 → 重新打包 → 分发新 APK。'
+    : '⚠️ 当前在 App 内运行。由于题库打包在安装包内（只读），App 内添加的题目仅保存在本设备，<b>不会同步给其他设备</b>，且重装 App 会丢失。正式题库请通过电脑修改 questions 目录后重新打包。';
+}
+
+function renderAdmin() {
+  updateAdminNotice();
+  const list = manifest[adminGrade] || [];
+  $('q-count').textContent = `（${GRADES[adminGrade]} · ${list.length} 题）`;
+  const box = $('q-list');
+  if (list.length === 0) {
+    box.innerHTML = '<p class="empty-tip">该年级题库为空。请按说明在 questions 目录中添加题目。</p>';
+    return;
+  }
+  box.innerHTML = '';
+  list.forEach(name => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.innerHTML = `
+      <img src="questions/${adminGrade}/${name}.jpg" alt="${name}">
+      <div class="ans">文件名：${name}</div>`;
+    box.appendChild(div);
+  });
+}
+
+/* 本地选择图片仅作预览 */
+let pendingFile = null;
+$('file-input').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  pendingFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $('preview').src = ev.target.result;
+    $('preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+};
+$('btn-add').onclick = () => {
+  if (!pendingFile) { toast('请先选择图片'); return; }
+  if (!$('new-answer').value.trim()) { toast('请输入正确答案'); return; }
+  toast('内置题库模式：请在电脑上把图片和同名 txt 放入 questions 目录后重新打包');
+};
+
+/* ---------- 启动 ---------- */
+loadManifest();
+</script>
+</body>
+</html>
